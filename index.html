@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aroeira Exclusive | Real Estate Elite</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Plus+Jakarta+Sans:wght@200;300;400;600&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome (apenas adicionado) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" referrerpolicy="no-referrer" />
+
+    <style>
+        :root {
+            --gold: #c5a07d;
+            --gold-light: #e2c7a8;
+            --bg: #030303;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: #ffffff;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .font-luxury { font-family: 'Cinzel', serif; }
+
+        /* --- CURSOR DE VIDRO ULTRA-MODERNO --- */
+        #cursor-glass {
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle, rgba(197, 160, 125, 0.1) 0%, transparent 70%);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(4px);
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            display: none;
+        }
+
+        @media (min-width: 768px) { #cursor-glass { display: block; } }
+
+        /* --- LOADER CINEMATOGRÁFICO --- */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 1000px;
+        }
+
+        .loader-content {
+            text-align: center;
+            transform-style: preserve-3d;
+        }
+
+        /* --- BACKGROUND DE NEBULOSA DOURADA --- */
+        #bg-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            opacity: 0.6;
+        }
+
+        /* --- CARTÃO FLUTUANTE --- */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.01);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: border-color 0.5s ease;
+        }
+
+        /* --- BOTÕES COM BORDA LÍQUIDA --- */
+        .luxury-btn {
+            position: relative;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 1.25rem 2rem;
+            overflow: hidden;
+            transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .luxury-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(197, 160, 125, 0.2), transparent);
+            transition: 0.8s;
+        }
+
+        .luxury-btn:hover::before { left: 100%; }
+
+        .luxury-btn:hover {
+            background: rgba(197, 160, 125, 0.05);
+            border-color: var(--gold);
+            letter-spacing: 0.1em;
+            transform: scale(1.02);
+        }
+
+        .luxury-btn.gold-filled {
+            background: var(--gold);
+            color: #000;
+            border: none;
+            font-weight: 600;
+        }
+
+        /* --- ANIMAÇÕES DE TEXTO --- */
+        .reveal-text {
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
+        }
+
+        /* --- MOLDURA DA FOTO --- */
+        .photo-container {
+            position: relative;
+            width: 160px;
+            height: 160px;
+            transform-style: preserve-3d;
+        }
+
+        .photo-ring {
+            position: absolute;
+            inset: -10px;
+            border: 1px solid var(--gold);
+            border-radius: 50%;
+            opacity: 0.2;
+            animation: rotateRing 20s linear infinite;
+        }
+
+        @keyframes rotateRing {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Ajustes pequenos pros ícones (apenas visual) */
+        .fa-icon {
+            width: 16px;
+            height: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body class="bg-black">
+
+    <div id="cursor-glass"></div>
+
+    <!-- Loader -->
+    <div id="loader">
+        <div class="loader-content">
+            <h2 id="loader-text" class="font-luxury text-6xl md:text-9xl tracking-[1em] text-[#c5a07d] opacity-0">
+                AROEIRA
+            </h2>
+            <p id="loader-subtext" class="text-[10px] tracking-[2em] uppercase mt-8 opacity-0 text-white/40">Exclusividade Absoluta</p>
+        </div>
+    </div>
+
+    <!-- Background -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Main App -->
+    <main id="app" class="relative z-10 min-h-screen flex items-center justify-center p-6 opacity-0">
+        <div id="tilt-container" class="w-full max-w-lg flex flex-col items-center">
+            
+            <!-- Perfil Premium -->
+            <div class="photo-container mb-12">
+                <div class="photo-ring"></div>
+                <div class="photo-ring" style="animation-direction: reverse; inset: -20px; opacity: 0.1;"></div>
+                <div class="w-full h-full rounded-full overflow-hidden border-2 border-white/10 shadow-[0_0_80px_rgba(197,160,125,0.2)]">
+                    <img src="/lia.png" 
+                         alt="Elite Real Estate" 
+                         class="w-full h-full object-cover">
+                </div>
+            </div>
+
+            <!-- Identidade -->
+            <div class="text-center mb-16">
+                <h1 class="font-luxury text-3xl md:text-4xl tracking-[0.4em] uppercase mb-4 text-white">Aroeira Estate</h1>
+                <div class="flex items-center justify-center gap-4 opacity-40">
+                    <span class="h-[1px] w-8 bg-white"></span>
+                    <p class="text-[10px] tracking-[0.5em] uppercase">Private Advisor</p>
+                    <span class="h-[1px] w-8 bg-white"></span>
+                </div>
+            </div>
+
+            <!-- Grid de Links -->
+            <div class="w-full space-y-6 max-w-sm">
+                <a href="https://wa.me/6294514112?text=Ol%C3%A1%2C%20vi%20o%20an%C3%BAncio%20de%20um%20lote%20localizado%20em%20Trindade" target="_blank" class="luxury-btn gold-filled flex items-center justify-between group">
+                    <span class="text-[12px] tracking-widest uppercase">
+                        <i class="fa-brands fa-whatsapp fa-icon mr-2"></i>
+                        Consultoria WhatsApp
+                    </span>
+                   
+                </a>
+
+            
+
+                <a href="https://www.instagram.com/kamikazemarcio/" class="luxury-btn flex items-center justify-between group">
+                    <span class="text-[11px] tracking-widest uppercase text-white/80">
+                        <i class="fa-brands fa-instagram fa-icon mr-2 text-[#c5a07d]"></i>
+                        Galeria Instagram
+                    </span>
+                 
+                </a>
+
+                <!-- Novo Botão de Localização -->
+                <a href="https://www.google.com/maps/place/From+condo+Farms+Resort+Aroeira/@-16.6124284,-49.4115348,17z/data=!3m1!4b1!4m6!3m5!1s0x935e60f4e4e1d583:0x26b0f1c3fa037916!8m2!3d-16.6124284!4d-49.4089599!16s%2Fg%2F11b8_jjk8k?entry=ttu&g_ep=EgoyMDI2MDEyOC4wIKXMDSoASAFQAw%3D%3D" target="_blank" class="luxury-btn flex items-center justify-between group">
+                    <span class="text-[11px] tracking-widest uppercase text-white/80">
+                        <i class="fa-solid fa-location-dot fa-icon mr-2 text-[#c5a07d]"></i>
+                        Localização Privilegiada
+                    </span>
+                    <i class="fa-solid fa-map-location-dot fa-icon text-[#c5a07d]"></i>
+                </a>
+            </div>
+
+            <!-- Assinatura -->
+            <footer class="mt-24 text-center opacity-20 hover:opacity-50 transition-opacity">
+                <p class="text-[8px] tracking-[1.5em] uppercase">Living in Excellence</p>
+            </footer>
+        </div>
+    </main>
+
+    <script>
+        // --- CURSOR DE VIDRO ---
+        const glass = document.getElementById('cursor-glass');
+        window.addEventListener('mousemove', (e) => {
+            gsap.to(glass, {
+                x: e.clientX,
+                y: e.clientY,
+                duration: 0.8,
+                ease: "power3.out"
+            });
+        });
+
+        // --- BACKGROUND GENERATIVO (NEBULOSA) ---
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let points = [];
+
+        function initCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            points = [];
+            for(let i=0; i<30; i++) {
+                points.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 200 + 100,
+                    vx: (Math.random() - 0.5) * 0.5,
+                    vy: (Math.random() - 0.5) * 0.5
+                });
+            }
+        }
+
+        function draw() {
+            ctx.clearRect(0,0,canvas.width, canvas.height);
+            points.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                if(p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                if(p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+                let grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+                grad.addColorStop(0, 'rgba(197, 160, 125, 0.05)');
+                grad.addColorStop(1, 'transparent');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0,0, canvas.width, canvas.height);
+            });
+            requestAnimationFrame(draw);
+        }
+
+        initCanvas();
+        draw();
+        window.addEventListener('resize', initCanvas);
+
+        // --- EFEITO TILT 3D NO RATO ---
+        const container = document.getElementById('tilt-container');
+        window.addEventListener('mousemove', (e) => {
+            const x = (window.innerWidth / 2 - e.clientX) / 50;
+            const y = (window.innerHeight / 2 - e.clientY) / 50;
+            gsap.to(container, {
+                rotationY: x,
+                rotationX: -y,
+                duration: 1,
+                ease: "power2.out"
+            });
+        });
+
+        // --- SEQUÊNCIA DE CARREGAMENTO "NUNCA VISTA" ---
+        window.addEventListener('load', () => {
+            const tl = gsap.timeline();
+
+            tl.to("#loader-text", {
+                opacity: 1,
+                scale: 1.2,
+                duration: 2,
+                letterSpacing: "0.2em",
+                ease: "power4.inOut"
+            })
+            .to("#loader-subtext", {
+                opacity: 1,
+                duration: 1,
+            }, "-=1")
+            .to("#loader-text", {
+                scale: 5,
+                opacity: 0,
+                filter: "blur(20px)",
+                duration: 1.5,
+                ease: "power2.in"
+            })
+            .to("#loader", {
+                opacity: 0,
+                pointerEvents: "none",
+                duration: 1
+            }, "-=0.5")
+            .to("#app", {
+                opacity: 1,
+                y: 0,
+                duration: 2,
+                ease: "expo.out"
+            }, "-=0.5");
+        });
+    </script>
+</body>
+</html>
